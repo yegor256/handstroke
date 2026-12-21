@@ -1,0 +1,24 @@
+% SPDX-FileCopyrightText: Copyright (c) 2021-2026 Yegor Bugayenko
+% SPDX-License-Identifier: MIT
+
+\input{regression-test.tex}
+\documentclass{article}
+\usepackage{handstroke}
+\usepackage{etoolbox}
+\begin{document}
+\setbox0=\hbox{$\frac{a}{b}$}
+\START
+\def\measureddraw[#1]#2 rectangle #3;{%
+  \path let \p1=#2, \p2=(text.base) in \pgfextra{%
+    \pgfmathparse{round((\y1-\y2)/1pt*100)/100}%
+    \TYPE{Stroke offset: \pgfmathresult pt}%
+  };%
+  \draw[#1]#2 rectangle #3;%
+}
+\expandafter\patchcmd\csname\string\handstroke\endcsname
+  {\draw}{\measureddraw}{}{\ERROR}
+\handstroke{ace}
+\handstroke{ll}
+\handstroke{gg}
+\handstroke{$\frac{a}{b}$}
+\END
