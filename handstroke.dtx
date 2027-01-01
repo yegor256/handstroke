@@ -95,6 +95,11 @@
 % the line: instead of a straight rule, |\handstroke| sketches an
 % uneven handstroke that looks hand-drawn and stands out on the page.
 %
+% Plain text wider than |\linewidth| can break at ordinary spaces.
+% Shorter phrases move together to the next line if necessary.
+% Commands, groups, math and active characters keep the whole argument
+% together. Individual words are never hyphenated by this command.
+%
 % By default the handstroke is drawn in gray. Load the package with the
 % |colored| option to paint it in color instead, and pass
 % |color=|\meta{name} to choose which one (|orange| by default), as
@@ -222,7 +227,7 @@
 
 % \begin{macro}{\handstroke}
 % Finally, we define the |\handstroke| command itself. It typesets its
-% argument inside a |tikz| node and then draws a wavering
+% argument (or each word) inside a |tikz| node and then draws a wavering
 % rectangle path just beneath the baseline, so that only the lower
 % edge shows and reads as an underline. The optional first argument
 % accepts a |color=|\meta{name} key that overrides the ink for this one
@@ -238,8 +243,61 @@
     \let\handstroke@ink\handstroke@color%
   \else\def\handstroke@ink{gray!80}\fi%
   \pgfkeys{/handstroke/stroke/.cd, #1}%
+  \begingroup
+  \handstroke@phrase{#2}%
+  \endgroup
+}
+%    \end{macrocode}
+% Measure only literal letters and other ordinary characters separated
+% by spaces. This avoids executing commands twice or splitting math.
+% Trim ordinary edge spaces before splitting, and measure the rendered
+% node (including font overrides). Reuse that single path when it fits.
+%    \begin{macrocode}
+\ExplSyntaxOn
+\seq_new:N \l__handstroke_words_seq
+\tl_new:N \l__handstroke_phrase_tl
+\box_new:N \l__handstroke_phrase_box
+\cs_new_protected:Npn \handstroke@phrase #1
+  {
+    \tl_set:Nn \l__handstroke_phrase_tl {#1}
+    \tl_trim_spaces:N \l__handstroke_phrase_tl
+    \exp_args:NnV \regex_match:nnTF
+      { \A (\c[LO].)+ (\cS. (\c[LO].)+)+ \Z }
+      \l__handstroke_phrase_tl
+      {
+        \hbox_set:Nn \l__handstroke_phrase_box { \handstroke@draw{#1} }
+        \dim_compare:nNnTF
+          { \box_wd:N \l__handstroke_phrase_box }
+          > { \linewidth }
+          {
+            \seq_set_split:NnV
+              \l__handstroke_words_seq { ~ }
+              \l__handstroke_phrase_tl
+            \seq_map_indexed_inline:Nn \l__handstroke_words_seq
+              {
+                \int_compare:nNnT {##1} > {1} { \handstroke@gap }
+                \handstroke@draw{##2}
+              }
+          }
+          { \box_use_drop:N \l__handstroke_phrase_box }
+      }
+      { \handstroke@draw{#1} }
+  }
+\ExplSyntaxOff
+%    \end{macrocode}
+% The ends extend into the space by a combined |.4em|. For wider
+% spaces, leaders fill the gap and disappear at a line break.
+%    \begin{macrocode}
+\newcommand\handstroke@gap{%
+  \cleaders\hbox{\handstroke@draw{\kern.35em}}%
+  \ifdim\spaceskip=0pt
+    \hskip\fontdimen2\font plus\fontdimen3\font minus\fontdimen4\font
+  \else
+    \hskip\spaceskip
+  \fi}
+\newcommand\handstroke@draw[1]{%
   \tikz[baseline=(text.base)] {
-    \node[inner sep=0em, outer sep=0em] (text) {#2};
+    \node[inner sep=0em, outer sep=0em] (text) {#1};
     \begin{scope}
       \path[use as bounding box]
         (text.east) rectangle (text.west);
