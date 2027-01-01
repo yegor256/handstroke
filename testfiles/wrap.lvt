@@ -11,4 +11,20 @@
   \hsize=5em\linewidth=\hsize\raggedright
   \noindent\handstroke{alpha beta gamma}\par
   \edef\lines{\the\prevgraf}\TYPE{Lines: \lines}}
+\setbox0=\vbox{%
+  \hsize=5em\linewidth=\hsize\raggedright
+  \noindent\handstroke{alpha beta gamma
+  }\par
+  \edef\lines{\the\prevgraf}\TYPE{Multiline: \lines}}
+\begingroup
+\tikzset{every node/.append style={font=\large}}
+\setbox0=\vbox{%
+  \hsize=9em\linewidth=\hsize\raggedright
+  \noindent\handstroke{alpha beta gamma}\par
+  \edef\lines{\the\prevgraf}\TYPE{Node font: \lines}}
+\setbox0=\vbox{%
+  \hsize=12em\linewidth=\hsize\raggedright
+  \noindent\handstroke{alpha beta gamma}\par
+  \edef\lines{\the\prevgraf}\TYPE{Fits: \lines}}
+\endgroup
 \END
