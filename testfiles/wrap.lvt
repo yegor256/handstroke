@@ -1,0 +1,14 @@
+% SPDX-FileCopyrightText: Copyright (c) 2021-2026 Yegor Bugayenko
+% SPDX-License-Identifier: MIT
+
+\input{regression-test.tex}
+\documentclass{article}
+\usepackage{handstroke}
+\begin{document}
+
+\START
+\setbox0=\vbox{%
+  \hsize=5em\linewidth=\hsize\raggedright
+  \noindent\handstroke{alpha beta gamma}\par
+  \edef\lines{\the\prevgraf}\TYPE{Lines: \lines}}
+\END

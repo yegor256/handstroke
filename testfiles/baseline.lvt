@@ -15,7 +15,7 @@
   };%
   \draw[#1]#2 rectangle #3;%
 }
-\expandafter\patchcmd\csname\string\handstroke\endcsname
+\expandafter\patchcmd\csname handstroke@draw\endcsname
   {\draw}{\measureddraw}{}{\ERROR}
 \handstroke{ace}
 \handstroke{ll}
