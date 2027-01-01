@@ -266,9 +266,13 @@
       \l__handstroke_phrase_tl
       {
         \hbox_set:Nn \l__handstroke_phrase_box { \handstroke@draw{#1} }
-        \dim_compare:nNnTF { \box_wd:N \l__handstroke_phrase_box } > { \linewidth }
+        \dim_compare:nNnTF
+          { \box_wd:N \l__handstroke_phrase_box }
+          > { \linewidth }
           {
-            \seq_set_split:NnV \l__handstroke_words_seq { ~ } \l__handstroke_phrase_tl
+            \seq_set_split:NnV
+              \l__handstroke_words_seq { ~ }
+              \l__handstroke_phrase_tl
             \seq_map_indexed_inline:Nn \l__handstroke_words_seq
               {
                 \int_compare:nNnT {##1} > {1} { \handstroke@gap }
